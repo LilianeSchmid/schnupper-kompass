@@ -90,7 +90,7 @@ const BERGE = `<svg class="berge" viewBox="0 0 400 300" preserveAspectRatio="xMi
 // Kartenstapel: was am besten passt zuerst, sonst abwechselnd aus allen Gruppen; «Später» kommt am Schluss nochmals
 const MISCHUNG = BERUFE.map((b) => [b, BERUFE.filter((x) => x.g === b.g).indexOf(b)]).sort((x, y) => x[1] - y[1]).map(([b]) => b)
 const offene = () => [...MISCHUNG.filter((b) => !STAPEL.some((l) => S[l].includes(b.id))).sort((x, y) => treffer(y).length - treffer(x).length), ...S.spaeter.map((id) => beruf[id]).filter(Boolean)]
-const lehrlohn = (b) => { const l = b.lehrlohn ?? FAKTEN[b.id]?.lohn ?? []; return l.length ? `${l[0]} bis ${l.at(-1)} Fr.` : 'keine Angabe' }
+const lehrlohn = (b) => { const l = b.lehrlohn ?? FAKTEN[b.id]?.lohn ?? []; return l.length ? `${String(l[0]).split('–')[0]} bis ${String(l.at(-1)).split('–').at(-1)} Fr.` : 'keine Angabe' }
 const arbeitslos = (b) => (b.alq ? `${b.alq} %, erhöht` : b.alq === null ? 'unter 5 %' : 'noch offen')
 const karte = (b, oben) => `<article class="karte ${oben ? 'oben' : 'unten'}" data-id="${b.id}" ${oben ? '' : 'inert aria-hidden="true"'}>
     <div class="panorama">${BERGE}<h2 class="schild">${esc(kurzName(b.id))}</h2></div>
