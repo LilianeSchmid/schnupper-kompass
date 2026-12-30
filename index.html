@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Schnupper-Kompass</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Die App darf nur mit ihrem eigenen Server reden. Eingaben können so das Gerät nicht verlassen. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="Berufe entdecken, Schnupperlehren rund um Thun und Bern finden, Kontakte festhalten.">
+<meta name="theme-color" content="#bfe2f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1820" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kompass">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<main id="inhalt" tabindex="-1"><p class="laden">Lädt …</p></main>
+
+<nav class="tabs" aria-label="Hauptnavigation">
+  <a href="#entdecken" data-tab="entdecken"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M12 5h6l2.5 2.5L18 10h-6M12 11.5H6L3.5 14 6 16.5h6"/></svg>Entdecken</a>
+  <a href="#betriebe" data-tab="betriebe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13zM9.5 21v-6h5v6M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>Betriebe</a>
+  <a href="#kontakte" data-tab="kontakte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4zM8 9.2h8M8 12.2h5"/></svg>Kontakte</a>
+  <a href="#fahrplan" data-tab="fahrplan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg>Fahrplan</a>
+</nav>
+
+<dialog id="blatt" aria-labelledby="blatt-titel"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">Diese App braucht JavaScript.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
