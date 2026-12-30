@@ -10,11 +10,12 @@ Nur auf dem Gerät (`localStorage`). Es gibt kein Konto, keinen eigenen Server u
 
 ## Aufbau
 
-Kein Framework, kein Build-Schritt.
+Kein Build-Schritt: Die Dateien laufen so, wie sie hier liegen. Oberfläche mit [Framework7](https://framework7.io) 9.4.0 und Framework7 Icons 5.0.5 (beide MIT-Lizenz), mitgeliefert in `lib/`, damit nichts von fremden Servern geladen wird.
 
 | Datei | Inhalt |
 | --- | --- |
 | `app.js`, `app.css`, `index.html` | die App |
+| `lib/` | Framework7, Symbole und ihre Lizenzen |
 | `daten/berufe.js` | Texte zu den Berufen: Alltag, Vor- und Nachteile, Lohn, Aussichten |
 | `daten/fakten.json` | Dauer, Schule und Lehrlingslöhne von berufsberatung.ch |
 | `daten/betriebe.json` | Adressen für Schnupperanfragen von berufsberatung.ch, mit ÖV-Reisezeit ab Bahnhof Thun |
