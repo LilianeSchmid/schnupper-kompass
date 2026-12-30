@@ -98,29 +98,32 @@ const karte = (b, oben) => `<article class="karte ${oben ? 'oben' : 'unten'}" da
       <p>${esc(b.kurz)}</p>
       <ul><li>${icon('hand_thumbsup_fill', 'gruen')}<span>${esc(b.plus[0])}</span></li><li>${icon('hand_thumbsdown_fill', 'rot')}<span>${esc(b.minus[0])}</span></li></ul>
       <a class="mehr" href="/beruf/${b.id}/" draggable="false">Mehr zum Beruf ${icon('chevron_right')}</a></div>
-    <span class="stempel ja" aria-hidden="true">Merken</span><span class="stempel nein" aria-hidden="true">Nichts für mich</span></article>`
-const zuletzt = [] // letzte Karten, für «Zurück»
-function stapel() {
-  const [a, b] = offene()
+    <span class="stempel ja" aria-hidden="true">${ansicht === 'gemerkt' ? 'Behalten' : 'Merken'}</span><span class="stempel nein" aria-hidden="true">Nichts für mich</span></article>`
+// Drei Stapel mit denselben Gesten: offene, gemerkte und aussortierte Berufe. Was auf seinem Stapel bleibt, wandert nach hinten.
+const zuletzt = { fuer: [], gemerkt: [], weg: [] } // letzte Karten je Stapel, für «Zurück»
+const runde = { gemerkt: [], weg: [] }
+const kartenVon = (a) => (a === 'fuer' ? offene() : [...S[a].filter((x) => !runde[a].includes(x)), ...runde[a].filter((x) => S[a].includes(x))].map((x) => beruf[x]).filter(Boolean))
+function stapel(leer) {
+  const [a, b] = kartenVon(ansicht), da = zuletzt[ansicht].length
   const k = (was, name, zeichen, klasse = '', attr = '') => `<button type="button" class="${klasse}" data-do="${was === 'zurueck' ? was : 'karte'}" data-k="${was}" ${attr}>${icon(zeichen)}<span>${name}</span></button>`
-  return `<section class="stapelbereich" aria-label="Berufe sortieren">${a ? `<div class="stapel">${b ? karte(b) : ''}${karte(a, true)}</div>` : `<div class="block block-strong inset"><p>Du hast alle Berufe sortiert. Schau dir jetzt die gemerkten in Ruhe an und such dir Betriebe zum Schnuppern.</p><button type="button" class="button button-fill button-round button-large" data-do="ansicht" data-k="gemerkt">Gemerkte anschauen</button></div>`}
-    <div class="wahlleiste">${k('zurueck', 'Zurück', 'arrow_uturn_left', '', zuletzt.length ? '' : 'disabled')}${a ? k('weg', 'Nein', 'xmark', 'gross nein') + k('gemerkt', 'Merken', 'heart_fill', 'gross ja') + k('spaeter', 'Später', 'arrow_2_circlepath') : ''}</div></section>`
+  return `<section class="stapelbereich" aria-label="Berufe als Karten">${a ? `<div class="stapel">${b ? karte(b) : ''}${karte(a, true)}</div>` : leer}
+    ${a || da ? `<div class="wahlleiste">${k('zurueck', 'Zurück', 'arrow_uturn_left', '', da ? '' : 'disabled')}${a ? k('weg', 'Nein', 'xmark', 'gross nein') + k('gemerkt', ansicht === 'gemerkt' ? 'Behalten' : 'Merken', 'heart_fill', 'gross ja') : ''}${a && ansicht === 'fuer' ? k('spaeter', 'Später', 'arrow_2_circlepath') : ''}</div>` : ''}</section>`
 }
+const ALLES_SORTIERT = `<div class="block block-strong inset"><p>Du hast alle Berufe sortiert. Schau dir jetzt die gemerkten in Ruhe an und such dir Betriebe zum Schnuppern.</p><button type="button" class="button button-fill button-round button-large" data-do="ansicht" data-k="gemerkt">Gemerkte anschauen</button></div>`
 function entdecken() {
   return { titel: 'Entdecken', gross: true, inhalt: `${installHinweis()}
-    ${segment('ansicht', [['fuer', 'Für dich'], ['alle', 'Alle'], ['gemerkt', 'Gemerkt']], ansicht)}
-    ${{ fuer: fuerDich, alle: alleBerufe, gemerkt: gemerkte }[ansicht]()}` }
+    ${segment('ansicht', [['fuer', 'Für dich'], ['alle', 'Alle'], ['gemerkt', 'Gemerkt'], ['weg', 'Nein']], ansicht)}
+    ${{ fuer: fuerDich, alle: alleBerufe, gemerkt: () => sortierte('gemerkt', 'Deine gemerkten Berufe', 'Noch nichts gemerkt. Tippe bei einem Beruf auf das Herz oder wisch seine Karte nach rechts.'), weg: () => sortierte('weg', 'Nichts für mich', 'Noch nichts aussortiert. Was du nach links wischst oder mit dem Kreuz entfernst, findest du hier wieder.') }[ansicht]()}` }
 }
 function fuerDich() {
-  if (!S.interessen.length) return `<div class="block block-strong inset"><p>Sag, was du gern machst. Dann kommen passende Berufe zuerst.</p><button type="button" class="button button-fill button-round button-large" data-do="interessen">Interessen wählen</button></div>${stapel()}`
+  if (!S.interessen.length) return `<div class="block block-strong inset"><p>Sag, was du gern machst. Dann kommen passende Berufe zuerst.</p><button type="button" class="button button-fill button-round button-large" data-do="interessen">Interessen wählen</button></div>${stapel(ALLES_SORTIERT)}`
   const l = BERUFE.map((b, i) => [b, i]).filter(([b]) => treffer(b).length && !S.weg.includes(b.id)).sort((x, y) => treffer(y[0]).length - treffer(x[0]).length || x[1] - y[1])
-  return stapel() + (l.length ? titel('Passt zu dir') + liste(l.map(([b]) => berufZeile(b, true)).join(''), 'media-list') : '') + liste(tun('Interessen ändern', 'interessen'))
+  return stapel(ALLES_SORTIERT) + (l.length ? titel('Passt zu dir') + liste(l.map(([b]) => berufZeile(b, true)).join(''), 'media-list') : '') + liste(tun('Interessen ändern', 'interessen'))
 }
 const alleBerufe = () => Object.entries(GRUPPEN).map(([g, t]) => titel(t) + liste(BERUFE.filter((b) => b.g === g && !S.weg.includes(b.id)).map((b) => berufZeile(b)).join(''), 'media-list')).join('')
-function gemerkte() {
-  const zeig = (ids) => liste(ids.map((id) => berufZeile(beruf[id])).join(''), 'media-list')
-  const da = S.gemerkt.filter((x) => beruf[x]), weg = S.weg.filter((x) => beruf[x])
-  return (da.length ? zeig(da) : nichts('Noch nichts gemerkt. Tippe bei einem Beruf auf das Herz oder wisch seine Karte nach rechts.')) + (weg.length ? titel('Nichts für mich') + zeig(weg) : '')
+function sortierte(wo, name, leer) {
+  const l = S[wo].filter((x) => beruf[x])
+  return stapel(nichts(leer)) + (l.length ? titel(name) + liste(l.map((id) => berufZeile(beruf[id])).join(''), 'media-list') : '')
 }
 function installHinweis() {
   if (matchMedia('(display-mode: standalone)').matches || navigator.standalone || S.hinweisWeg) return ''
@@ -376,7 +379,8 @@ async function importieren(datei) {
   try { x = pruefen(JSON.parse(await datei.text())) } catch { /* unten gemeldet */ }
   if (!x) return toast('Das ist keine Kopie aus dieser App.')
   const vorher = S
-  S = x; zuletzt.length = 0; sichern(); neu()
+  S = x; for (const l of [...Object.values(zuletzt), ...Object.values(runde)]) l.length = 0
+  sichern(); neu()
   toast(`Geladen: ${x.kontakte.length} ${x.kontakte.length === 1 ? 'Kontakt' : 'Kontakte'}`, ['Rückgängig', () => { S = vorher; sichern(); neu() }])
 }
 function toast(t, aktion) {
@@ -433,19 +437,22 @@ const ansagen = (t) => { $('#ansage').textContent = t }
 function wischen(wo, dx = 0) {
   const alt = $('.karte.oben'), { id } = alt.dataset
   const flug = alt.cloneNode(true)
-  zuletzt.push({ wo, undo: ablegen(id, wo) }); neu()
+  const bleibt = wo === ansicht, vorher = runde[wo]
+  if (bleibt) runde[wo] = [...vorher.filter((x) => x !== id), id]
+  zuletzt[ansicht].push({ wo, undo: bleibt ? () => { runde[wo] = vorher } : ablegen(id, wo) }); neu()
   const s = $('.stapel'), naechste = $('.karte.oben')
-  ansagen(`${{ gemerkt: 'Gemerkt', weg: 'Nichts für mich', spaeter: 'Kommt später nochmals' }[wo]}. ${naechste ? `Nächster Beruf: ${kurzName(naechste.dataset.id)}` : 'Alle Berufe sortiert'}`)
+  ansagen(`${bleibt ? 'Bleibt' : { gemerkt: 'Gemerkt', weg: 'Nichts für mich', spaeter: 'Kommt später nochmals' }[wo]}. ${naechste ? `Nächster Beruf: ${kurzName(naechste.dataset.id)}` : 'Keine Karten mehr'}`)
   if (!s || RUHIG.matches) return
   flug.className = 'karte flug'; flug.inert = true; s.append(flug)
   const ziel = wo === 'spaeter' ? 'translateY(40px) scale(.92)' : lage(wo === 'gemerkt' ? innerWidth * 1.2 : -innerWidth * 1.2)
   flug.animate([{ transform: lage(dx), opacity: 1 }, { transform: ziel, opacity: wo === 'spaeter' ? 0 : 1 }], { duration: 280, easing: 'ease-in', fill: 'forwards' }).onfinish = () => flug.remove()
 }
 function zurueck() {
-  const z = zuletzt.pop()
+  const z = zuletzt[ansicht].pop()
   if (!z) return
   z.undo(); neu()
   const k = $('.karte.oben')
+  if (!k) return
   ansagen(`Zurückgeholt: ${kurzName(k.dataset.id)}`)
   if (!RUHIG.matches) k.animate([{ transform: z.wo === 'spaeter' ? 'translateY(40px) scale(.92)' : lage(z.wo === 'gemerkt' ? innerWidth : -innerWidth) }, { transform: 'none' }], { duration: 260, easing: 'ease-out' })
 }
@@ -475,6 +482,8 @@ function losgelassen(e) {
   k.animate([{ transform: lage(dx) }, { transform: 'none' }], { duration: 200, easing: 'ease-out' }); k.style.transform = ''
   for (const s of k.querySelectorAll('.stempel')) s.style.opacity = ''
 }
+// Die Karte beansprucht die Geste: Sonst hält der Browser das Wischen für ein Scrollen und verschluckt den nächsten Tipp
+$('#view-entdecken').addEventListener('touchmove', (e) => { if (zug?.aktiv && e.cancelable) e.preventDefault() }, { passive: false })
 document.addEventListener('pointerup', losgelassen); document.addEventListener('pointercancel', losgelassen)
 // Ein Wischen darf nicht noch als Tippen auf die Karte gelten
 document.addEventListener('click', (e) => { if (geradeGewischt) { e.preventDefault(); e.stopImmediatePropagation() } }, true)

@@ -17,7 +17,7 @@ html.ios.dark {
 [hidden] { display: none !important; }
 html.dark { color-scheme: dark; }
 /* Leisten und Symbole wachsen bei grosser Schrift nicht mit, wie in iOS */
-.navbar, .toolbar, .f7-icons { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.navbar, .toolbar, .segmented, .f7-icons { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* Lange deutsche Wörter dürfen umbrechen statt abgeschnitten zu werden */
 .list .item-title, .list .item-subtitle { white-space: normal; overflow-wrap: break-word; }

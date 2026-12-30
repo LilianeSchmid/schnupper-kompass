@@ -1,5 +1,5 @@
 // Zuerst das Netz, damit Änderungen gleich ankommen; ohne Empfang kommt alles aus dem Speicher.
-const SPEICHER = 'kompass-3'
+const SPEICHER = 'kompass-4'
 const DATEIEN = ['./', 'index.html', 'app.css', 'app.js', 'lib/framework7.css', 'lib/framework7.js', 'lib/icons.woff2', 'daten/berufe.js', 'daten/fahrplan.js', 'daten/fakten.json', 'daten/betriebe.json', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png']
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(SPEICHER).then((c) => c.addAll(DATEIEN)).then(() => self.skipWaiting())) })
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('kompass-') && n !== SPEICHER).map((n) => caches.delete(n)))).then(() => self.clients.claim())) })
