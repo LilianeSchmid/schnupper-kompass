@@ -437,4 +437,4 @@ const app = new Framework7({
 for (const t of ['entdecken', 'betriebe', 'kontakte', 'fahrplan']) app.views.create(`#view-${t}`, { url: `/${t}/`, main: t === 'entdecken', browserHistory: false })
 if (ladefehler) toast('Betriebe konnten nicht geladen werden. Bist du offline?')
 navigator.storage?.persist?.()
-if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js')
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {}) // ohne Offline-Speicher läuft die App normal weiter
